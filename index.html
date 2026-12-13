@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#E3E2DF">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Flights">
+<title>Flights</title>
+<link rel="manifest" href="site.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300;6..72,400;6..72,500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#E3E2DF;--ink:#2A2A29;--mute:#84837E;--line:#D4D3CF;--accent:#2F2F2E;--good:#3E6B4F;
+--serif:"Newsreader","Iowan Old Style",Georgia,serif;
+--glass:linear-gradient(180deg,rgba(255,255,255,.82),rgba(255,255,255,.5));
+--rim:inset 0 1px 0 rgba(255,255,255,.95),inset 0 0 0 1px rgba(255,255,255,.5);
+--drop:0 14px 30px -20px rgba(40,40,38,.45);--ease:cubic-bezier(.23,1,.32,1);color-scheme:light}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Outfit,system-ui,sans-serif;touch-action:manipulation}
+body{min-height:100dvh;padding:0 16px calc(96px + env(safe-area-inset-bottom,0px));max-width:560px;margin:0 auto}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(18px + env(safe-area-inset-top,0px)) 0 10px}
+h1{font-family:var(--serif);font-weight:400;font-size:34px;line-height:1.1;margin:0;letter-spacing:-.01em}
+.sub{color:var(--mute);font-size:14px;margin-top:2px}
+.card{background:var(--glass);box-shadow:var(--rim),var(--drop);border-radius:26px;padding:16px;margin:0 0 12px}
+.row{display:flex;gap:10px;align-items:center}
+.row>*{min-width:0}
+label{display:block;font-size:12.5px;color:var(--mute);margin:0 0 5px 4px}
+input,select{width:100%;height:46px;border-radius:16px;border:1px solid rgba(255,255,255,.75);background:rgba(255,255,255,.55);box-shadow:inset 0 1px 3px rgba(40,40,38,.08);padding:0 14px;font-size:16px;outline:0}
+input::placeholder{color:var(--mute)}
+.fld{flex:1}
+.btn{height:48px;border-radius:24px;padding:0 22px;background:var(--accent);color:#fff;font-weight:500;box-shadow:0 12px 24px -14px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.18);transition:transform .14s var(--ease)}
+.btn:active,.pill:active,.ibtn:active{transform:scale(.97)}
+.btn.block{width:100%}
+.pill{height:36px;border-radius:18px;padding:0 14px;background:var(--glass);box-shadow:var(--rim),0 8px 18px -14px rgba(40,40,38,.5);font-size:14px;white-space:nowrap;transition:transform .14s var(--ease)}
+.pill[aria-pressed=true]{background:var(--accent);color:#fff}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;margin:0 -2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.ibtn{width:40px;height:40px;border-radius:50%;background:var(--glass);box-shadow:var(--rim),0 10px 22px -14px rgba(40,40,38,.55);display:grid;place-items:center;flex:none;transition:transform .14s var(--ease)}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.res{display:flex;align-items:center;gap:12px;padding:14px 16px;text-decoration:none;color:inherit}
+.res .l{flex:1;min-width:0}
+.res b{font-weight:500;font-size:17px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.res small{color:var(--mute);font-size:13px;display:block;margin-top:2px}
+.price{font-family:var(--serif);font-size:26px;white-space:nowrap}
+.tag{display:inline-block;font-size:12px;border-radius:10px;padding:2px 8px;background:rgba(62,107,79,.14);color:var(--good);margin-left:6px;vertical-align:2px}
+.msg{text-align:center;color:var(--mute);padding:36px 20px;font-size:15px;line-height:1.5}
+.err{color:#8a3b3b}
+.tabs{position:fixed;left:14px;right:14px;bottom:calc(10px + env(safe-area-inset-bottom,0px));max-width:460px;margin:0 auto;padding:5px;border-radius:34px;display:flex;gap:4px;background:linear-gradient(180deg,rgba(255,255,255,.78),rgba(255,255,255,.5));-webkit-backdrop-filter:blur(22px) saturate(1.2);backdrop-filter:blur(22px) saturate(1.2);box-shadow:var(--rim),0 18px 34px -18px rgba(40,40,38,.55);z-index:10}
+.tabs button{flex:1;height:52px;border-radius:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11.5px;color:var(--mute)}
+.tabs button[aria-selected=true]{background:var(--accent);color:#fff}
+.modal{position:fixed;inset:0;z-index:20;background:rgba(60,60,58,.28);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);display:flex;align-items:flex-end;justify-content:center;animation:fade .2s var(--ease)}
+.sheet{width:100%;max-width:560px;max-height:88dvh;overflow:auto;border-radius:30px 30px 0 0;padding:20px 18px calc(22px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,rgba(246,245,243,.97),rgba(232,231,228,.97));box-shadow:var(--rim),0 30px 60px -30px rgba(40,40,38,.6);animation:up .28s var(--ease)}
+.sheet h2{font-family:var(--serif);font-weight:400;font-size:26px;margin:0 0 14px}
+@keyframes fade{from{opacity:0}}@keyframes up{from{transform:translateY(24px);opacity:0}}
+.day{display:flex;justify-content:space-between;padding:11px 4px;border-bottom:1px solid var(--line);text-decoration:none;color:inherit}
+.day:last-child{border:0}
+.day.min b{color:var(--good)}
+.yr b{min-width:56px;text-align:right}.yr .ym{width:84px;flex:none}.yr .ym small{display:block;color:var(--mute);font-size:12px}.ybar{display:block;height:8px;border-radius:4px;background:var(--accent);opacity:.22}.min .ybar{background:var(--good);opacity:.8}.yr .yb{flex:1;margin:0 12px;align-self:center}.yr.none{color:var(--mute)}
+#modal2{z-index:21}.site b{font-size:17px}.site .go{color:var(--mute);font-size:20px}
+.spin{width:22px;height:22px;border:2px solid var(--line);border-top-color:var(--ink);border-radius:50%;animation:s .7s linear infinite;margin:0 auto 10px}
+@keyframes s{to{transform:rotate(360deg)}}
+.help{font-size:13px;color:var(--mute);line-height:1.5;margin:8px 4px 0}
+.help a{color:var(--ink)}
+.hide{display:none!important}
+@media(hover:hover) and (pointer:fine){.pill:hover{filter:brightness(.97)}.res:hover{filter:brightness(.98)}}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">Explore</h1>
+  <div class="sub" id="sub"></div>
+</header>
+<main id="main"></main>
+<nav class="tabs" role="tablist">
+  <button role="tab" data-t="explore"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>Explore</button>
+  <button role="tab" data-t="routes"><svg class="i" viewBox="0 0 24 24"><path d="M3 13l18-8-6 15-3-6z"/></svg>Routes</button>
+  <button role="tab" data-t="settings"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3.9a7 7 0 0 0-2-1.2L14 3h-4l-.6 2.6a7 7 0 0 0-2 1.2l-2.3-.9-2 3.4 2 1.5A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.4 2.3-.9a7 7 0 0 0 2 1.2L10 21h4l.6-2.6a7 7 0 0 0 2-1.2l2.3.9 2-3.4-2-1.5c.1-.4.1-.8.1-1.2z"/></svg>Settings</button>
+</nav>
+<script>
+'use strict';
+const KEY = 'flights-v1';
+const API = 'https://api.travelpayouts.com/aviasales/v3/prices_for_dates';
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Math.random().toString(36).slice(2, 9);
+
+/* IATA code -> "City|Country". Unknown codes are shown as the code itself. */
+const PL = {};
+('LIS|Lisbon|Portugal;OPO|Porto|Portugal;FAO|Faro|Portugal;FNC|Funchal|Portugal;PDL|Ponta Delgada|Portugal;LON|London|UK;MAD|Madrid|Spain;BCN|Barcelona|Spain;AGP|Málaga|Spain;PMI|Palma|Spain;SVQ|Seville|Spain;VLC|Valencia|Spain;IBZ|Ibiza|Spain;TFS|Tenerife|Spain;LPA|Gran Canaria|Spain;ACE|Lanzarote|Spain;BIO|Bilbao|Spain;PAR|Paris|France;NCE|Nice|France;LYS|Lyon|France;MRS|Marseille|France;TLS|Toulouse|France;BOD|Bordeaux|France;ROM|Rome|Italy;MIL|Milan|Italy;NAP|Naples|Italy;VCE|Venice|Italy;FLR|Florence|Italy;BLQ|Bologna|Italy;PMO|Palermo|Italy;CTA|Catania|Italy;CAG|Cagliari|Italy;BER|Berlin|Germany;MUC|Munich|Germany;FRA|Frankfurt|Germany;HAM|Hamburg|Germany;DUS|Düsseldorf|Germany;CGN|Cologne|Germany;AMS|Amsterdam|Netherlands;BRU|Brussels|Belgium;LUX|Luxembourg|Luxembourg;ZRH|Zurich|Switzerland;GVA|Geneva|Switzerland;VIE|Vienna|Austria;PRG|Prague|Czechia;BUD|Budapest|Hungary;WAW|Warsaw|Poland;KRK|Kraków|Poland;GDN|Gdańsk|Poland;CPH|Copenhagen|Denmark;STO|Stockholm|Sweden;OSL|Oslo|Norway;HEL|Helsinki|Finland;KEF|Reykjavik|Iceland;DUB|Dublin|Ireland;EDI|Edinburgh|UK;MAN|Manchester|UK;ATH|Athens|Greece;JTR|Santorini|Greece;HER|Heraklion|Greece;RHO|Rhodes|Greece;IST|Istanbul|Turkey;AYT|Antalya|Turkey;SOF|Sofia|Bulgaria;OTP|Bucharest|Romania;BEG|Belgrade|Serbia;ZAG|Zagreb|Croatia;SPU|Split|Croatia;DBV|Dubrovnik|Croatia;LJU|Ljubljana|Slovenia;TLL|Tallinn|Estonia;RIX|Riga|Latvia;VNO|Vilnius|Lithuania;MLA|Malta|Malta;LCA|Larnaca|Cyprus;TIA|Tirana|Albania;CMN|Casablanca|Morocco;RAK|Marrakech|Morocco;TNG|Tangier|Morocco;TUN|Tunis|Tunisia;CAI|Cairo|Egypt;SSH|Sharm el-Sheikh|Egypt;DKR|Dakar|Senegal;RAI|Praia|Cape Verde;SID|Sal|Cape Verde;LAD|Luanda|Angola;MPM|Maputo|Mozambique;JNB|Johannesburg|South Africa;CPT|Cape Town|South Africa;NBO|Nairobi|Kenya;ZNZ|Zanzibar|Tanzania;DXB|Dubai|UAE;AUH|Abu Dhabi|UAE;DOH|Doha|Qatar;TLV|Tel Aviv|Israel;AMM|Amman|Jordan;BKK|Bangkok|Thailand;HKT|Phuket|Thailand;SIN|Singapore|Singapore;KUL|Kuala Lumpur|Malaysia;DPS|Bali|Indonesia;MNL|Manila|Philippines;SGN|Ho Chi Minh City|Vietnam;HAN|Hanoi|Vietnam;TYO|Tokyo|Japan;OSA|Osaka|Japan;SEL|Seoul|South Korea;BJS|Beijing|China;SHA|Shanghai|China;HKG|Hong Kong|China;DEL|Delhi|India;BOM|Mumbai|India;CMB|Colombo|Sri Lanka;MLE|Malé|Maldives;SYD|Sydney|Australia;MEL|Melbourne|Australia;AKL|Auckland|New Zealand;NYC|New York|USA;BOS|Boston|USA;WAS|Washington|USA;MIA|Miami|USA;ORL|Orlando|USA;CHI|Chicago|USA;LAX|Los Angeles|USA;SFO|San Francisco|USA;LAS|Las Vegas|USA;SEA|Seattle|USA;YTO|Toronto|Canada;YMQ|Montreal|Canada;YVR|Vancouver|Canada;MEX|Mexico City|Mexico;CUN|Cancún|Mexico;HAV|Havana|Cuba;PUJ|Punta Cana|Dominican Rep.;SJO|San José|Costa Rica;PTY|Panama City|Panama;BOG|Bogotá|Colombia;LIM|Lima|Peru;SCL|Santiago|Chile;BUE|Buenos Aires|Argentina;RIO|Rio de Janeiro|Brazil;SAO|São Paulo|Brazil;SSA|Salvador|Brazil;FOR|Fortaleza|Brazil;REC|Recife|Brazil;BSB|Brasília|Brazil;BHZ|Belo Horizonte|Brazil;POA|Porto Alegre|Brazil;NAT|Natal|Brazil;MVD|Montevideo|Uruguay;UIO|Quito|Ecuador;CCS|Caracas|Venezuela').split(';').forEach(s => { const a = s.split('|'); PL[a[0]] = { c: a[1], k: a[2] }; });
+const place = code => PL[code] || { c: code, k: '' };
+
+const ORIGINS = ['LIS', 'OPO', 'FAO', 'FNC', 'PDL'];
+const CUR = ['EUR', 'USD', 'GBP'];
+const SYM = { EUR: '€', USD: '$', GBP: '£' };
+
+let S = load();
+function load() {
+  let d = {};
+  try { d = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+  if (d.siteV !== 2) { d.site = 'booking'; d.siteV = 2; } // 2026-12: Booking became the default for everyone, later choices are kept
+  return Object.assign({ token: '', proxy: '', cur: 'EUR', site: 'booking', siteV: 2, origin: 'LIS', routes: [], pax: 1, cls: 'economy', ex: { month: '', day: '', direct: false, max: '', rt: false, n1: '', n2: '' }, cache: {} }, d);
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+
+const tot = t => t.price * (S.pax || 1);
+const money = n => (SYM[S.cur] || '') + Math.round(n).toLocaleString('en');
+const fmtDate = s => s ? new Date(s).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : '';
+const monthLabel = m => { const [y, mo] = m.split('-'); return new Date(+y, +mo - 1, 1).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }); };
+function nextMonths(n) {
+  const out = [], d = new Date(); d.setDate(1);
+  for (let i = 0; i < n; i++) { out.push(d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0')); d.setMonth(d.getMonth() + 1); }
+  return out;
+}
+const code = v => String(v || '').trim().toUpperCase().replace(/[^A-Z]/g, '').slice(0, 3);
+
+/* Cities with several airports: the city code mixes them all, an airport code shows only that one. */
+const MULTI = { LON: 'LHR LGW STN LTN LCY', PAR: 'CDG ORY', NYC: 'JFK EWR LGA', MIL: 'MXP LIN BGY', ROM: 'FCO CIA', STO: 'ARN BMA', TYO: 'HND NRT', OSA: 'KIX ITM', WAS: 'IAD DCA', CHI: 'ORD MDW', SAO: 'GRU CGH', RIO: 'GIG SDU', BUE: 'EZE AEP' };
+function airportHint(inp, host) {
+  const f = () => {
+    const c = code(inp.value); let city = null;
+    for (const k in MULTI) if (k === c || MULTI[k].split(' ').indexOf(c) >= 0) city = k;
+    if (!city) { host.innerHTML = ''; return; }
+    host.innerHTML = '<div class="chips" style="margin-top:8px"><button class="pill" data-ap="' + city + '" aria-pressed="' + (c === city) + '">All ' + place(city).c + ' airports</button>' + MULTI[city].split(' ').map(a => '<button class="pill" data-ap="' + a + '" aria-pressed="' + (c === a) + '">' + a + '</button>').join('') + '</div>';
+    host.querySelectorAll('[data-ap]').forEach(b => b.onclick = () => { inp.value = b.dataset.ap; f(); });
+  };
+  inp.addEventListener('input', f); f();
+}
+/* Length of stay: the API ignores a duration filter, so it is applied here on the dates it returns. */
+const nightsOf = t => Math.round((new Date(String(t.return_at).slice(0, 10)) - new Date(String(t.departure_at).slice(0, 10))) / 864e5);
+function byNights(list, n1, n2) {
+  n1 = +n1 || 0; n2 = +n2 || 0;
+  if (!n1 && !n2) return list;
+  return list.filter(t => { if (!t.return_at) return false; const n = nightsOf(t); return (!n1 || n >= n1) && (!n2 || n <= n2); });
+}
+const nightsTxt = (n1, n2) => (+n1 && +n2) ? n1 + '–' + n2 + ' nights' : +n1 ? n1 + '+ nights' : +n2 ? 'up to ' + n2 + ' nights' : '';
+const whenTxt = r => r.day ? new Date(r.day).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : r.m ? monthLabel(r.m) : 'Any time';
+const rkey = r => 'r' + r.id + (r.day || r.m) + r.rt + S.cur;
+
+/* ---- API ---- */
+async function query(params) {
+  if (!S.token) throw new Error('Add your API token in Settings first.');
+  const p = new URLSearchParams(Object.assign({ currency: S.cur, market: 'pt', token: S.token, limit: 100, sorting: 'price' }, params));
+  let url = API + '?' + p.toString();
+  const full = url;
+  if (S.proxy) url = S.proxy + (S.proxy.includes('?') ? '&' : '?') + 'u=' + encodeURIComponent(full);
+  let r;
+  try { r = await fetch(url); } catch (e) {
+    throw new Error(S.proxy ? 'Could not reach your proxy.' : 'The browser blocked the request (CORS). Add a proxy URL in Settings.');
+  }
+  if (r.status === 401 || r.status === 403) throw new Error('The token was refused. Check it in Settings.');
+  if (r.status === 429) throw new Error('Too many requests. Try again in a minute.');
+  if (!r.ok) throw new Error('The price service answered with an error (' + r.status + ').');
+  const j = await r.json();
+  if (j && j.success === false) throw new Error(j.error || 'The price service refused the request.');
+  return (j && j.data) || [];
+}
+function googleLink(o, d, date, ret) {
+  const a = date ? String(date).slice(0, 10) : '', b = ret ? String(ret).slice(0, 10) : '';
+  const q = b ? 'Voos de ' + o + ' para ' + d + ' de ' + a + ' a ' + b + ' ida e volta'
+    : 'Voos só de ida de ' + o + ' para ' + d + (a ? ' em ' + a : '');
+  return 'https://www.google.com/travel/flights?hl=pt-PT&gl=PT&curr=' + S.cur + '&q=' + encodeURIComponent(q);
+}
+/* Google Flights opens in Portuguese with the chosen currency. Aviasales has no Portuguese, only the Portugal market in euros. */
+function bookingLink(o, d, date, ret) {
+  const a = date ? String(date).slice(0, 10) : '', b = ret ? String(ret).slice(0, 10) : '';
+  return 'https://flights.booking.com/flights/' + o + '-' + d + '?type=' + (b ? 'ROUNDTRIP' : 'ONEWAY') + '&from=' + o + '&to=' + d + '&cabinClass=ECONOMY&sort=PRICE' + (a ? '&depart=' + a : '') + (b ? '&return=' + b : '') + '&adults=' + (S.pax || 1) + '&locale=pt-pt&salesCurrency=' + S.cur + '&customerCurrency=' + S.cur;
+}
+const ymd = s => String(s || '').slice(0, 10);
+function skyLink(o, d, date, ret) {
+  const a = ymd(date).slice(2).replace(/-/g, ''), b = ymd(ret).slice(2).replace(/-/g, '');
+  return 'https://www.skyscanner.pt/transporte/voos/' + o.toLowerCase() + '/' + d.toLowerCase() + '/' + (a ? a + '/' + (b ? b + '/' : '') : '') + '?adultsv2=' + (S.pax || 1) + '&cabinclass=economy&rtn=' + (b ? 1 : 0) + '&currency=' + S.cur + '&sortby=cheapest';
+}
+function kayakLink(o, d, date, ret) {
+  const a = ymd(date), b = ymd(ret);
+  return 'https://www.kayak.pt/flights/' + o + '-' + d + (a ? '/' + a + (b ? '/' + b : '') : '') + '/' + (S.pax || 1) + 'adults?sort=price_a';
+}
+function aviasalesLink(t) { return t && t.link ? 'https://www.aviasales.com/pt-en' + t.link + (t.link.includes('?') ? '&' : '?') + 'currency=' + S.cur.toLowerCase() : null; }
+/* One tap opens a list of sites, each already filled in with this flight. None of them lets another app read its prices, so they are compared by eye. */
+function compareSheet(t, o, d, rt) {
+  t = t || {};
+  const a = t.departure_at, b = rt ? t.return_at : '', av = aviasalesLink(t);
+  const sites = [
+    ['Booking', 'Portuguese · sorted by price', bookingLink(o, d, a, b)],
+    ['Google Flights', 'Portuguese · price history', googleLink(o, d, a, b)],
+    ['Skyscanner', 'Compares many agencies', skyLink(o, d, a, b)],
+    ['Kayak', 'Compares many agencies', kayakLink(o, d, a, b)]
+  ];
+  if (av) sites.push(['Aviasales', 'The ticket this price comes from', av, t.price != null ? money(tot(t)) : '']);
+  const old = $('#modal2'); if (old) old.remove();
+  const m = document.createElement('div'); m.className = 'modal'; m.id = 'modal2';
+  m.innerHTML = '<div class="sheet"><h2>' + esc(place(o).c + ' → ' + place(d).c) + '</h2><div class="sub" style="margin:-8px 0 14px">' + esc((a ? fmtDate(a) + (b ? ' → ' + fmtDate(b) : '') + ' · ' : '') + (t.price != null ? stops(t.transfers) + ' · ' + money(tot(t)) + ' on the app' : '')) + '</div>' +
+    sites.map(s => '<a class="card res site" href="' + esc(s[2]) + '" target="_blank" rel="noopener"><div class="l"><b>' + s[0] + '</b><small>' + s[1] + '</small></div>' + (s[3] ? '<div class="price" style="font-size:22px">' + s[3] + '</div>' : '<span class="go">↗</span>') + '</a>').join('') +
+    '<div class="help">Each site has its own price, and none lets other apps read it, so open two or three and compare. Only Aviasales shows a price here, because it is the one this app gets its prices from.</div></div>';
+  m.onclick = e => { if (e.target === m) m.remove(); };
+  document.body.appendChild(m);
+}
+function openLink(t, o, d) {
+  if (S.site === 'booking') return bookingLink(o, d, t.departure_at, t.return_at);
+  if (S.site === 'aviasales' && t.link) return 'https://www.aviasales.com/pt-en' + t.link + (t.link.includes('?') ? '&' : '?') + 'currency=' + S.cur.toLowerCase();
+  return googleLink(o, d, t.departure_at, t.return_at);
+}
+const stops = n => n === 0 ? 'Direct' : n === 1 ? '1 stop' : n + ' stops';
+
+/* ---- views ---- */
+let tab = 'explore';
+const main = $('#main');
+function setHead(t, s) { $('#title').textContent = t; $('#sub').textContent = s || ''; }
+function show(t) {
+  tab = t;
+  document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.t === t));
+  ({ explore: viewExplore, routes: viewRoutes, settings: viewSettings })[t]();
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => show(b.dataset.t));
+
+function loading() { return '<div class="msg"><div class="spin"></div>Looking for prices…</div>'; }
+function errBox(e) { return '<div class="msg err">' + esc(e.message || e) + '</div>'; }
+function needToken() {
+  return '<div class="card"><div class="msg" style="padding:14px 6px">Add your API token to see prices.<br><br><button class="btn" id="goset">Open Settings</button></div></div>';
+}
+
+/* Explore: cheapest destination for each place, from one origin */
+function viewExplore() {
+  setHead('Explore', 'Cheapest flights from one airport');
+  const months = nextMonths(12);
+  main.innerHTML =
+    '<div class="card"><div class="row"><div class="fld"><label>From</label><input id="eo" maxlength="3" autocapitalize="characters" value="' + esc(S.origin) + '"></div>' +
+    '<div class="fld"><label>When</label><select id="em"><option value="">Any time</option>' + months.map(m => '<option value="' + m + '"' + (S.ex.month === m ? ' selected' : '') + '>' + monthLabel(m) + '</option>').join('') + '</select></div></div>' +
+    '<div id="eoh"></div><div class="chips" style="margin-top:12px">' + ORIGINS.map(o => '<button class="pill" data-o="' + o + '" aria-pressed="' + (S.origin === o) + '">' + o + ' · ' + place(o).c + '</button>').join('') + '</div>' +
+    '<div class="row"><div class="fld"><label>Exact day (optional, replaces the month)</label><input id="eday" type="date" value="' + esc(S.ex.day) + '"></div></div>' +
+    '<div class="row" style="margin-top:12px"><button class="pill" id="ert" aria-pressed="' + S.ex.rt + '">Round trip</button><button class="pill" id="ed" aria-pressed="' + S.ex.direct + '">Direct only</button>' +
+    '<div class="fld"><input id="emax" type="number" inputmode="numeric" placeholder="Max price (' + (SYM[S.cur] || S.cur) + ')" value="' + esc(S.ex.max) + '"></div></div>' +
+    '<div class="row' + (S.ex.rt ? '' : ' hide') + '" id="enrow" style="margin-top:12px"><div class="fld"><label>Min nights</label><input id="en1" type="number" inputmode="numeric" min="1" value="' + esc(S.ex.n1) + '"></div><div class="fld"><label>Max nights</label><input id="en2" type="number" inputmode="numeric" min="1" value="' + esc(S.ex.n2) + '"></div></div>' +
+    '<button class="btn block" id="ego" style="margin-top:14px">Search</button></div><div id="eres"></div>';
+  document.querySelectorAll('[data-o]').forEach(b => b.onclick = () => { $('#eo').value = b.dataset.o; document.querySelectorAll('[data-o]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
+  $('#ert').onclick = e => { const on = e.currentTarget.getAttribute('aria-pressed') !== 'true'; e.currentTarget.setAttribute('aria-pressed', on); $('#enrow').classList.toggle('hide', !on); };
+  airportHint($('#eo'), $('#eoh'));
+  $('#ed').onclick = e => e.currentTarget.setAttribute('aria-pressed', e.currentTarget.getAttribute('aria-pressed') !== 'true');
+  $('#ego').onclick = runExplore;
+  const c = S.cache.explore;
+  if (c && c.key === exKey()) renderExplore(c.data, c.at); else if (!S.token) { $('#eres').innerHTML = needToken(); $('#goset').onclick = () => show('settings'); }
+}
+const exNf = () => S.ex.rt && (+S.ex.n1 || +S.ex.n2);
+function exKey() { return [S.origin, S.ex.month, S.ex.day, S.ex.direct, S.ex.rt, exNf() ? 1 : 0, S.cur].join('|'); }
+async function runExplore() {
+  const o = code($('#eo').value);
+  if (o.length !== 3) { $('#eres').innerHTML = errBox('Enter a 3-letter airport or city code, like LIS.'); return; }
+  S.origin = o; S.ex.month = $('#em').value; S.ex.direct = $('#ed').getAttribute('aria-pressed') === 'true'; S.ex.rt = $('#ert').getAttribute('aria-pressed') === 'true'; S.ex.max = $('#emax').value; S.ex.day = $('#eday').value; S.ex.n1 = $('#en1').value; S.ex.n2 = $('#en2').value; save();
+  $('#eres').innerHTML = loading();
+  try {
+    const q = { origin: o, unique: exNf() ? 'false' : 'true', one_way: S.ex.rt ? 'false' : 'true', direct: S.ex.direct ? 'true' : 'false' };
+    if (exNf()) q.limit = 1000;
+    if (S.ex.day) q.departure_at = S.ex.day; else if (S.ex.month) q.departure_at = S.ex.month;
+    const data = await query(q);
+    S.cache.explore = { key: exKey(), data, at: Date.now() }; save();
+    renderExplore(data, Date.now());
+  } catch (e) { $('#eres').innerHTML = errBox(e); if (/token/i.test(e.message)) {} }
+}
+function renderExplore(data, at) {
+  const max = parseFloat(S.ex.max);
+  let list = data.filter(t => t.destination && t.destination !== S.origin);
+  if (max > 0) list = list.filter(t => tot(t) <= max);
+  if (exNf()) { list = byNights(list, S.ex.n1, S.ex.n2); const seen = {}; list = list.filter(t => seen[t.destination] ? false : (seen[t.destination] = 1)); }
+  if (!list.length) { $('#eres').innerHTML = '<div class="msg">No prices found for these filters.<br>Try another month, fewer filters, or remove the max price.</div>'; return; }
+  $('#eres').innerHTML = list.map((t, i) => {
+    const p = place(t.destination);
+    return '<div class="card res" role="button" tabindex="0" data-i="' + i + '"><div class="l"><b>' + esc(p.c) + '</b><small>' + esc(p.k ? p.k + ' · ' : '') + fmtDate(t.departure_at) + (S.ex.rt && t.return_at ? ' → ' + fmtDate(t.return_at) : '') + ' · ' + stops(t.transfers) + '</small></div><div class="price">' + money(tot(t)) + '</div></div>';
+  }).join('') + '<div class="help" style="text-align:center">' + list.length + ' destinations' + (S.pax > 1 ? ' · total for ' + S.pax + ' adults' : '') + ' · prices found by travellers in the last 48 h, may have changed' + (at ? ' · updated ' + new Date(at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : '') + '</div>';
+  document.querySelectorAll('#eres [data-i]').forEach(c => c.onclick = () => compareSheet(list[c.dataset.i], S.origin, list[c.dataset.i].destination, S.ex.rt));
+}
+
+/* Routes: saved origin → destination, cheapest day of a month */
+function viewRoutes() {
+  setHead('Routes', 'Watch the price of the trips you care about');
+  const rs = S.routes;
+  main.innerHTML = '<button class="btn block" id="add" style="margin-bottom:14px">Add route</button>' +
+    (rs.length ? rs.map(r => '<div class="card res" data-id="' + r.id + '" role="button" tabindex="0"><div class="l"><b>' + esc(place(r.o).c + ' → ' + place(r.d).c) + '</b><small id="s' + r.id + '">' + esc((r.rt ? 'Round trip' + (nightsTxt(r.n1, r.n2) ? ' · ' + nightsTxt(r.n1, r.n2) : '') : 'One way') + ' · ' + whenTxt(r)) + (r.t ? ' · target ' + money(r.t) : '') + '</small></div><div class="price" id="p' + r.id + '">…</div></div>').join('') :
+      '<div class="msg">No routes yet.<br>Add one to see its cheapest day.</div>');
+  $('#add').onclick = () => routeForm();
+  document.querySelectorAll('.card[data-id]').forEach(c => c.onclick = () => routeDetail(S.routes.find(r => r.id === c.dataset.id)));
+  if (!S.token) { if (rs.length) { rs.forEach(r => { $('#p' + r.id).textContent = '–'; }); } return; }
+  rs.forEach(r => fillRoute(r));
+}
+async function fillRoute(r) {
+  const el = $('#p' + r.id); if (!el) return;
+  const k = rkey(r), c = S.cache[k];
+  if (c && Date.now() - c.at < 6 * 3600e3) return paintRoute(r, c.data);
+  try { const d = await query(routeQ(r)); S.cache[k] = { data: d, at: Date.now() }; save(); paintRoute(r, d); }
+  catch (e) { if ($('#p' + r.id)) { $('#p' + r.id).textContent = '–'; $('#s' + r.id).textContent = e.message; } }
+}
+function routeQ(r) {
+  const q = { origin: r.o, destination: r.d, one_way: r.rt ? 'false' : 'true', unique: 'false' };
+  if (r.day || r.m) q.departure_at = r.day || r.m;
+  return q;
+}
+function paintRoute(r, data) {
+  const p = $('#p' + r.id), s = $('#s' + r.id); if (!p) return;
+  if (r.rt) data = byNights(data, r.n1, r.n2);
+  if (!data.length) { p.textContent = '–'; s.textContent = 'No prices found'; return; }
+  const m = data.reduce((a, b) => b.price < a.price ? b : a);
+  p.textContent = money(tot(m));
+  s.innerHTML = esc(fmtDate(m.departure_at) + (r.rt && m.return_at ? ' → ' + fmtDate(m.return_at) : '') + ' · ' + stops(m.transfers)) + (r.t && tot(m) <= r.t ? '<span class="tag">Below target</span>' : '');
+}
+function routeForm() {
+  const months = nextMonths(12);
+  sheet('<h2>New route</h2><div class="row"><div class="fld"><label>From</label><input id="rf" maxlength="3" autocapitalize="characters" value="' + esc(S.origin) + '"></div><div class="fld"><label>To</label><input id="rt" maxlength="3" autocapitalize="characters" placeholder="e.g. LON"></div></div>' +
+    '<div id="rfh"></div><div id="rth"></div>' +
+    '<div class="row" style="margin-top:12px"><div class="fld"><label>Month</label><select id="rm"><option value="">Any time</option>' + months.map(m => '<option value="' + m + '">' + monthLabel(m) + '</option>').join('') + '</select></div>' +
+    '<div class="fld"><label>Exact day</label><input id="rday" type="date"></div></div>' +
+    '<div class="row" style="margin-top:12px"><div class="fld"><label>Target price</label><input id="rp" type="number" inputmode="numeric" placeholder="optional"></div></div>' +
+    '<div class="row" style="margin-top:12px"><button class="pill" data-rt="0" aria-pressed="true" style="flex:1">One way</button><button class="pill" data-rt="1" aria-pressed="false" style="flex:1">Round trip</button></div>' +
+    '<div class="row hide" id="rnrow" style="margin-top:12px"><div class="fld"><label>Min nights</label><input id="rn1" type="number" inputmode="numeric" min="1"></div><div class="fld"><label>Max nights</label><input id="rn2" type="number" inputmode="numeric" min="1"></div></div>' +
+    '<button class="btn block" id="rsave" style="margin-top:16px">Save</button><div class="help">Use airport or city codes: LIS, OPO, LON, PAR, NYC… An exact day replaces the month.</div>', () => {
+    airportHint($('#rf'), $('#rfh')); airportHint($('#rt'), $('#rth'));
+    document.querySelectorAll('[data-rt]').forEach(b => b.onclick = () => { document.querySelectorAll('[data-rt]').forEach(x => x.setAttribute('aria-pressed', x === b)); $('#rnrow').classList.toggle('hide', b.dataset.rt !== '1'); });
+    $('#rsave').onclick = () => {
+      const o = code($('#rf').value), d = code($('#rt').value);
+      if (o.length !== 3 || d.length !== 3) { $('#rt').focus(); return; }
+      S.routes.push({ id: uid(), o, d, m: $('#rm').value, day: $('#rday').value, n1: $('#rn1').value, n2: $('#rn2').value, rt: document.querySelector('[data-rt][aria-pressed=true]').dataset.rt === '1', t: parseFloat($('#rp').value) || 0 }); save(); closeSheet(); viewRoutes();
+    };
+  });
+}
+async function routeDetail(r) {
+  sheet('<h2>' + esc(place(r.o).c + ' → ' + place(r.d).c) + '</h2><div class="row" style="margin-bottom:12px"><button class="pill" data-v="d" aria-pressed="true" style="flex:1">Days</button><button class="pill" data-v="y" aria-pressed="false" style="flex:1">Whole year</button></div><div id="rd">' + loading() + '</div>' +
+    '<div class="row" style="margin-top:16px"><button class="pill" id="rdel" style="flex:1">Delete route</button><button class="pill" id="rg" style="flex:1">Compare prices</button></div>', async () => {
+    $('#rdel').onclick = () => { S.routes = S.routes.filter(x => x.id !== r.id); save(); closeSheet(); viewRoutes(); };
+    $('#rg').onclick = () => compareSheet({ departure_at: r.day || (r.m ? r.m + '-01' : '') }, r.o, r.d);
+    let cmp = [];
+    const wire = () => $('#rd').querySelectorAll('[data-i]').forEach(c => c.onclick = () => compareSheet(cmp[c.dataset.i], r.o, r.d, r.rt));
+    const loadDays = async () => {
+    $('#rd').innerHTML = loading();
+    try {
+      const raw = await query(routeQ(r));
+      S.cache[rkey(r)] = { data: raw, at: Date.now() }; save();
+      const data = (r.rt ? byNights(raw, r.n1, r.n2) : raw).sort((a, b) => String(a.departure_at).localeCompare(String(b.departure_at)));
+      if (!data.length) { $('#rd').innerHTML = '<div class="msg">No prices found for this route.</div>'; return; }
+      const min = Math.min.apply(null, data.map(t => t.price));
+      cmp = data;
+      $('#rd').innerHTML = data.map((t, i) => '<div class="day' + (t.price === min ? ' min' : '') + '" role="button" tabindex="0" data-i="' + i + '"><span>' + esc(new Date(t.departure_at).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }) + (r.rt && t.return_at ? ' → ' + fmtDate(t.return_at) : '') + ' · ' + stops(t.transfers)) + '</span><b>' + money(tot(t)) + '</b></div>').join(''); wire();
+    } catch (e) { $('#rd').innerHTML = errBox(e); }
+    };
+    const loadYear = async () => {
+      $('#rd').innerHTML = loading();
+      try {
+        const q = routeQ(r); delete q.departure_at; q.limit = 1000;
+        let data = await query(q);
+        if (r.rt) data = byNights(data, r.n1, r.n2);
+        const best = {};
+        data.forEach(t => { const k = String(t.departure_at).slice(0, 7); if (!best[k] || t.price < best[k].price) best[k] = t; });
+        const ms = nextMonths(12), vals = ms.filter(m => best[m]).map(m => best[m].price);
+        if (!vals.length) { $('#rd').innerHTML = '<div class="msg">No prices found for this route.</div>'; return; }
+        const min = Math.min.apply(null, vals), max = Math.max.apply(null, vals);
+        cmp = ms.map(m => best[m] || null);
+        $('#rd').innerHTML = ms.map((m, i) => {
+          const [y, mo] = m.split('-'), lab = new Date(+y, +mo - 1, 1).toLocaleDateString('en-GB', { month: 'short', year: '2-digit' }), t = best[m];
+          if (!t) return '<div class="day yr none"><span class="ym">' + lab + '</span><span class="yb"></span><span>no data</span></div>';
+          return '<div class="day yr' + (t.price === min ? ' min' : '') + '" role="button" tabindex="0" data-i="' + i + '"><span class="ym">' + lab + '<small>' + esc(fmtDate(t.departure_at) + (r.rt && t.return_at ? ' → ' + fmtDate(t.return_at) : '')) + '</small></span><span class="yb"><i class="ybar" style="width:' + Math.max(8, Math.round(100 * t.price / max)) + '%"></i></span><b>' + money(tot(t)) + '</b></div>';
+        }).join('') + '<div class="help">Cheapest price found for each month. "No data" means nobody has searched that month recently, so the API has no price yet; far-away months fill in as the date gets closer.</div>'; wire();
+      } catch (e) { $('#rd').innerHTML = errBox(e); }
+    };
+    document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { document.querySelectorAll('[data-v]').forEach(x => x.setAttribute('aria-pressed', x === b)); (b.dataset.v === 'y' ? loadYear : loadDays)(); });
+    loadDays();
+  });
+}
+
+/* Settings */
+function viewSettings() {
+  setHead('Settings', '');
+  main.innerHTML =
+    '<div class="card"><label>Travelpayouts API token</label><input id="stk" type="password" autocomplete="off" placeholder="Paste your token" value="' + esc(S.token) + '">' +
+    '<div class="help">Free: sign up at <a href="https://www.travelpayouts.com" target="_blank" rel="noopener">travelpayouts.com</a>, join the Aviasales programme and copy the token from your profile. It stays only in this browser.</div></div>' +
+    '<div class="card"><label>Currency</label><div class="row">' + CUR.map(c => '<button class="pill" data-c="' + c + '" aria-pressed="' + (S.cur === c) + '" style="flex:1">' + c + '</button>').join('') + '</div></div>' +
+    '<div class="card"><label>Adults</label><select id="spax">' + [1,2,3,4,5,6,7,8,9].map(n => '<option value="' + n + '"' + (S.pax === n ? ' selected' : '') + '>' + n + (n === 1 ? ' adult' : ' adults') + '</option>').join('') + '</select><div class="help">The API gives the price for one adult in economy, so the app multiplies it by the number of adults. It does not include bags or seats. The class cannot be set; Google Flights opens in economy.</div></div>' +
+        '<div class="card"><label>Proxy URL (only if prices fail with a CORS error)</label><input id="spx" type="url" placeholder="https://…workers.dev" value="' + esc(S.proxy) + '"><div class="help">See worker.js in the project folder.</div></div>' +
+    '<button class="btn block" id="ssave">Save</button><div class="help" id="sok" style="text-align:center"></div>';
+  document.querySelectorAll('[data-c]').forEach(b => b.onclick = () => document.querySelectorAll('[data-c]').forEach(x => x.setAttribute('aria-pressed', x === b)));
+  $('#ssave').onclick = () => {
+    S.pax = +$('#spax').value || 1;
+    S.token = $('#stk').value.trim(); S.proxy = $('#spx').value.trim().replace(/\/$/, '');
+    const c = document.querySelector('[data-c][aria-pressed=true]'); if (c) S.cur = c.dataset.c;
+    S.cache = {}; save(); $('#sok').textContent = 'Saved';
+  };
+}
+
+/* bottom sheet */
+function sheet(html, after) {
+  closeSheet();
+  const m = document.createElement('div'); m.className = 'modal'; m.id = 'modal';
+  m.innerHTML = '<div class="sheet">' + html + '</div>';
+  m.onclick = e => { if (e.target === m) closeSheet(); };
+  document.body.appendChild(m); if (after) after();
+}
+function closeSheet() { const m = $('#modal'); if (m) m.remove(); }
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+show('explore');
+</script>
+</body>
+</html>
