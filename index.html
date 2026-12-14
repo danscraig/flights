@@ -93,6 +93,7 @@ const uid = () => Math.random().toString(36).slice(2, 9);
 const PL = {};
 ('LIS|Lisbon|Portugal;OPO|Porto|Portugal;FAO|Faro|Portugal;FNC|Funchal|Portugal;PDL|Ponta Delgada|Portugal;LON|London|UK;MAD|Madrid|Spain;BCN|Barcelona|Spain;AGP|Málaga|Spain;PMI|Palma|Spain;SVQ|Seville|Spain;VLC|Valencia|Spain;IBZ|Ibiza|Spain;TFS|Tenerife|Spain;LPA|Gran Canaria|Spain;ACE|Lanzarote|Spain;BIO|Bilbao|Spain;PAR|Paris|France;NCE|Nice|France;LYS|Lyon|France;MRS|Marseille|France;TLS|Toulouse|France;BOD|Bordeaux|France;ROM|Rome|Italy;MIL|Milan|Italy;NAP|Naples|Italy;VCE|Venice|Italy;FLR|Florence|Italy;BLQ|Bologna|Italy;PMO|Palermo|Italy;CTA|Catania|Italy;CAG|Cagliari|Italy;BER|Berlin|Germany;MUC|Munich|Germany;FRA|Frankfurt|Germany;HAM|Hamburg|Germany;DUS|Düsseldorf|Germany;CGN|Cologne|Germany;AMS|Amsterdam|Netherlands;BRU|Brussels|Belgium;LUX|Luxembourg|Luxembourg;ZRH|Zurich|Switzerland;GVA|Geneva|Switzerland;VIE|Vienna|Austria;PRG|Prague|Czechia;BUD|Budapest|Hungary;WAW|Warsaw|Poland;KRK|Kraków|Poland;GDN|Gdańsk|Poland;CPH|Copenhagen|Denmark;STO|Stockholm|Sweden;OSL|Oslo|Norway;HEL|Helsinki|Finland;KEF|Reykjavik|Iceland;DUB|Dublin|Ireland;EDI|Edinburgh|UK;MAN|Manchester|UK;ATH|Athens|Greece;JTR|Santorini|Greece;HER|Heraklion|Greece;RHO|Rhodes|Greece;IST|Istanbul|Turkey;AYT|Antalya|Turkey;SOF|Sofia|Bulgaria;OTP|Bucharest|Romania;BEG|Belgrade|Serbia;ZAG|Zagreb|Croatia;SPU|Split|Croatia;DBV|Dubrovnik|Croatia;LJU|Ljubljana|Slovenia;TLL|Tallinn|Estonia;RIX|Riga|Latvia;VNO|Vilnius|Lithuania;MLA|Malta|Malta;LCA|Larnaca|Cyprus;TIA|Tirana|Albania;CMN|Casablanca|Morocco;RAK|Marrakech|Morocco;TNG|Tangier|Morocco;TUN|Tunis|Tunisia;CAI|Cairo|Egypt;SSH|Sharm el-Sheikh|Egypt;DKR|Dakar|Senegal;RAI|Praia|Cape Verde;SID|Sal|Cape Verde;LAD|Luanda|Angola;MPM|Maputo|Mozambique;JNB|Johannesburg|South Africa;CPT|Cape Town|South Africa;NBO|Nairobi|Kenya;ZNZ|Zanzibar|Tanzania;DXB|Dubai|UAE;AUH|Abu Dhabi|UAE;DOH|Doha|Qatar;TLV|Tel Aviv|Israel;AMM|Amman|Jordan;BKK|Bangkok|Thailand;HKT|Phuket|Thailand;SIN|Singapore|Singapore;KUL|Kuala Lumpur|Malaysia;DPS|Bali|Indonesia;MNL|Manila|Philippines;SGN|Ho Chi Minh City|Vietnam;HAN|Hanoi|Vietnam;TYO|Tokyo|Japan;OSA|Osaka|Japan;SEL|Seoul|South Korea;BJS|Beijing|China;SHA|Shanghai|China;HKG|Hong Kong|China;DEL|Delhi|India;BOM|Mumbai|India;CMB|Colombo|Sri Lanka;MLE|Malé|Maldives;SYD|Sydney|Australia;MEL|Melbourne|Australia;AKL|Auckland|New Zealand;NYC|New York|USA;BOS|Boston|USA;WAS|Washington|USA;MIA|Miami|USA;ORL|Orlando|USA;CHI|Chicago|USA;LAX|Los Angeles|USA;SFO|San Francisco|USA;LAS|Las Vegas|USA;SEA|Seattle|USA;YTO|Toronto|Canada;YMQ|Montreal|Canada;YVR|Vancouver|Canada;MEX|Mexico City|Mexico;CUN|Cancún|Mexico;HAV|Havana|Cuba;PUJ|Punta Cana|Dominican Rep.;SJO|San José|Costa Rica;PTY|Panama City|Panama;BOG|Bogotá|Colombia;LIM|Lima|Peru;SCL|Santiago|Chile;BUE|Buenos Aires|Argentina;RIO|Rio de Janeiro|Brazil;SAO|São Paulo|Brazil;SSA|Salvador|Brazil;FOR|Fortaleza|Brazil;REC|Recife|Brazil;BSB|Brasília|Brazil;BHZ|Belo Horizonte|Brazil;POA|Porto Alegre|Brazil;NAT|Natal|Brazil;MVD|Montevideo|Uruguay;UIO|Quito|Ecuador;CCS|Caracas|Venezuela').split(';').forEach(s => { const a = s.split('|'); PL[a[0]] = { c: a[1], k: a[2] }; });
 const place = code => PL[code] || { c: code, k: '' };
+const pc = c => { const n = place(c).c; return n && n !== c ? n + ' (' + c + ')' : c; };
 
 const ORIGINS = ['LIS', 'OPO', 'FAO', 'FNC', 'PDL'];
 const CUR = ['EUR', 'USD', 'GBP'];
@@ -193,7 +194,7 @@ function compareSheet(t, o, d, rt) {
   if (av) sites.push(['Aviasales', 'The ticket this price comes from', av, t.price != null ? money(tot(t)) : '']);
   const old = $('#modal2'); if (old) old.remove();
   const m = document.createElement('div'); m.className = 'modal'; m.id = 'modal2';
-  m.innerHTML = '<div class="sheet"><h2>' + esc(place(o).c + ' → ' + place(d).c) + '</h2><div class="sub" style="margin:-8px 0 14px">' + esc((a ? fmtDate(a) + (b ? ' → ' + fmtDate(b) : '') + ' · ' : '') + (t.price != null ? stops(t.transfers) + ' · ' + money(tot(t)) + ' on the app' : '')) + '</div>' +
+  m.innerHTML = '<div class="sheet"><h2>' + esc(pc(o) + ' → ' + pc(d)) + '</h2><div class="sub" style="margin:-8px 0 14px">' + esc((a ? fmtDate(a) + (b ? ' → ' + fmtDate(b) : '') + ' · ' : '') + (t.price != null ? stops(t.transfers) + ' · ' + money(tot(t)) + ' on the app' : '')) + '</div>' +
     sites.map(s => '<a class="card res site" href="' + esc(s[2]) + '" target="_blank" rel="noopener"><div class="l"><b>' + s[0] + '</b><small>' + s[1] + '</small></div>' + (s[3] ? '<div class="price" style="font-size:22px">' + s[3] + '</div>' : '<span class="go">↗</span>') + '</a>').join('') +
     '<div class="help">Each site has its own price, and none lets other apps read it, so open two or three and compare. Only Aviasales shows a price here, because it is the one this app gets its prices from.</div></div>';
   m.onclick = e => { if (e.target === m) m.remove(); };
@@ -231,7 +232,7 @@ function viewExplore() {
   main.innerHTML =
     '<div class="card"><div class="row"><div class="fld"><label>From</label><input id="eo" maxlength="3" autocapitalize="characters" value="' + esc(S.origin) + '"></div>' +
     '<div class="fld"><label>When</label><select id="em"><option value="">Any time</option>' + months.map(m => '<option value="' + m + '"' + (S.ex.month === m ? ' selected' : '') + '>' + monthLabel(m) + '</option>').join('') + '</select></div></div>' +
-    '<div id="eoh"></div><div class="chips" style="margin-top:12px">' + ORIGINS.map(o => '<button class="pill" data-o="' + o + '" aria-pressed="' + (S.origin === o) + '">' + o + ' · ' + place(o).c + '</button>').join('') + '</div>' +
+    '<div id="eoh"></div><div class="chips" style="margin-top:12px">' + ORIGINS.map(o => '<button class="pill" data-o="' + o + '" aria-pressed="' + (S.origin === o) + '">' + pc(o) + '</button>').join('') + '</div>' +
     '<div class="row"><div class="fld"><label>Exact day (optional, replaces the month)</label><input id="eday" type="date" value="' + esc(S.ex.day) + '"></div></div>' +
     '<div class="row" style="margin-top:12px"><button class="pill" id="ert" aria-pressed="' + S.ex.rt + '">Round trip</button><button class="pill" id="ed" aria-pressed="' + S.ex.direct + '">Direct only</button>' +
     '<div class="fld"><input id="emax" type="number" inputmode="numeric" placeholder="Max price (' + (SYM[S.cur] || S.cur) + ')" value="' + esc(S.ex.max) + '"></div></div>' +
@@ -269,7 +270,7 @@ function renderExplore(data, at) {
   if (!list.length) { $('#eres').innerHTML = '<div class="msg">No prices found for these filters.<br>Try another month, fewer filters, or remove the max price.</div>'; return; }
   $('#eres').innerHTML = list.map((t, i) => {
     const p = place(t.destination);
-    return '<div class="card res" role="button" tabindex="0" data-i="' + i + '"><div class="l"><b>' + esc(p.c) + '</b><small>' + esc(p.k ? p.k + ' · ' : '') + fmtDate(t.departure_at) + (S.ex.rt && t.return_at ? ' → ' + fmtDate(t.return_at) : '') + ' · ' + stops(t.transfers) + '</small></div><div class="price">' + money(tot(t)) + '</div></div>';
+    return '<div class="card res" role="button" tabindex="0" data-i="' + i + '"><div class="l"><b>' + esc(pc(t.destination)) + '</b><small>' + esc(p.k ? p.k + ' · ' : '') + fmtDate(t.departure_at) + (S.ex.rt && t.return_at ? ' → ' + fmtDate(t.return_at) : '') + ' · ' + stops(t.transfers) + '</small></div><div class="price">' + money(tot(t)) + '</div></div>';
   }).join('') + '<div class="help" style="text-align:center">' + list.length + ' destinations' + (S.pax > 1 ? ' · total for ' + S.pax + ' adults' : '') + ' · prices found by travellers in the last 48 h, may have changed' + (at ? ' · updated ' + new Date(at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : '') + '</div>';
   document.querySelectorAll('#eres [data-i]').forEach(c => c.onclick = () => compareSheet(list[c.dataset.i], S.origin, list[c.dataset.i].destination, S.ex.rt));
 }
@@ -279,7 +280,7 @@ function viewRoutes() {
   setHead('Routes', 'Watch the price of the trips you care about');
   const rs = S.routes;
   main.innerHTML = '<button class="btn block" id="add" style="margin-bottom:14px">Add route</button>' +
-    (rs.length ? rs.map(r => '<div class="card res" data-id="' + r.id + '" role="button" tabindex="0"><div class="l"><b>' + esc(place(r.o).c + ' → ' + place(r.d).c) + '</b><small id="s' + r.id + '">' + esc((r.rt ? 'Round trip' + (nightsTxt(r.n1, r.n2) ? ' · ' + nightsTxt(r.n1, r.n2) : '') : 'One way') + ' · ' + whenTxt(r)) + (r.t ? ' · target ' + money(r.t) : '') + '</small></div><div class="price" id="p' + r.id + '">…</div></div>').join('') :
+    (rs.length ? rs.map(r => '<div class="card res" data-id="' + r.id + '" role="button" tabindex="0"><div class="l"><b>' + esc(pc(r.o) + ' → ' + pc(r.d)) + '</b><small id="s' + r.id + '">' + esc((r.rt ? 'Round trip' + (nightsTxt(r.n1, r.n2) ? ' · ' + nightsTxt(r.n1, r.n2) : '') : 'One way') + ' · ' + whenTxt(r)) + (r.t ? ' · target ' + money(r.t) : '') + '</small></div><div class="price" id="p' + r.id + '">…</div></div>').join('') :
       '<div class="msg">No routes yet.<br>Add one to see its cheapest day.</div>');
   $('#add').onclick = () => routeForm();
   document.querySelectorAll('.card[data-id]').forEach(c => c.onclick = () => routeDetail(S.routes.find(r => r.id === c.dataset.id)));
@@ -326,7 +327,7 @@ function routeForm() {
   });
 }
 async function routeDetail(r) {
-  sheet('<h2>' + esc(place(r.o).c + ' → ' + place(r.d).c) + '</h2><div class="row" style="margin-bottom:12px"><button class="pill" data-v="d" aria-pressed="true" style="flex:1">Days</button><button class="pill" data-v="y" aria-pressed="false" style="flex:1">Whole year</button></div><div id="rd">' + loading() + '</div>' +
+  sheet('<h2>' + esc(pc(r.o) + ' → ' + pc(r.d)) + '</h2><div class="row" style="margin-bottom:12px"><button class="pill" data-v="d" aria-pressed="true" style="flex:1">Days</button><button class="pill" data-v="y" aria-pressed="false" style="flex:1">Whole year</button></div><div id="rd">' + loading() + '</div>' +
     '<div class="row" style="margin-top:16px"><button class="pill" id="rdel" style="flex:1">Delete route</button><button class="pill" id="rg" style="flex:1">Compare prices</button></div>', async () => {
     $('#rdel').onclick = () => { S.routes = S.routes.filter(x => x.id !== r.id); save(); closeSheet(); viewRoutes(); };
     $('#rg').onclick = () => compareSheet({ departure_at: r.day || (r.m ? r.m + '-01' : '') }, r.o, r.d);
